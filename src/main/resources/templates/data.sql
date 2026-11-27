@@ -1,0 +1,1 @@
+INSERT INTO app_users (name, email, password_hash) VALUES ('猿舘 風人', 'k.sarudate.sys24@morijyobi.ac.jp', '$2a$10$dummyPasswordHashForTaro');

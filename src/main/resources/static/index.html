@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarudate Market</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="logo" href="/">Sarudate Market</a>
+    <p>あなたの「いらない」を、誰かの「ほしい」へ</p>
+</header>
+
+<main class="container">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">MARKETPLACE</p>
+            <h1>商品一覧</h1>
+        </div>
+        <button id="reload-button" type="button">更新する</button>
+    </section>
+
+    <p id="result-count" class="result-count" aria-live="polite"></p>
+    <section id="item-list" class="item-grid" aria-live="polite" aria-label="商品一覧">
+        <p class="message">商品を読み込んでいます...</p>
+    </section>
+</main>
+
+<template id="item-template">
+    <article class="item-card">
+        <div class="item-image" aria-hidden="true">📦</div>
+        <div class="item-body">
+            <div class="item-meta">
+                <span class="status"></span>
+                <span class="created-at"></span>
+            </div>
+            <h2 class="title"></h2>
+            <p class="description"></p>
+            <p class="price"></p>
+        </div>
+    </article>
+</template>
+
+<script src="/app.js"></script>
+</body>
+</html>
