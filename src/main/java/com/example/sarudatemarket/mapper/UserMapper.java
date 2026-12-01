@@ -10,15 +10,15 @@ import org.apache.ibatis.annotations.Select;
 public interface UserMapper {
 
     @Select("""
-            SELECT id, name, email, password_hash, created_at
+            SELECT id, name, email, password, created_at
             FROM app_users
             WHERE email = #{email}
             """)
     User findByEmail(String email);
 
     @Insert("""
-            INSERT INTO app_users (name, email, password_hash)
-            VALUES (#{name}, #{email}, #{passwordHash})
+            INSERT INTO app_users (name, email, password)
+            VALUES (#{name}, #{email}, #{password})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(User user);

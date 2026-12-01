@@ -9,6 +9,6 @@ public class User {
     private Long id;
     private String username;
     private String email;
-    private String passwordHash;
+    private String password;
     private LocalDateTime createdAt;
 }
