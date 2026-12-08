@@ -60,3 +60,31 @@ button:hover { background: #115e59; }
     .page-heading { align-items: flex-start; flex-direction: column; }
     button { width: 100%; }
 }
+
+[hidden] { display: none !important; }
+
+.header-inner { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.auth-area { align-items: center; display: flex; gap: 12px; }
+.user-label { color: #d7ece8; font-size: 0.85rem; }
+.site-header button { background: #ffffff; color: #234e52; }
+.site-header button:hover { background: #e6f0ee; }
+
+dialog { border: 0; border-radius: 12px; box-shadow: 0 10px 40px rgb(15 23 42 / 25%); max-width: 360px; padding: 24px; width: calc(100% - 32px); }
+dialog::backdrop { background: rgb(15 23 42 / 45%); }
+dialog h2 { margin: 0 0 16px; }
+
+.field { color: #475569; display: block; font-size: 0.85rem; margin-bottom: 14px; }
+.field input { border: 1px solid #cbd5e1; border-radius: 8px; display: block; font: inherit; margin-top: 4px; padding: 9px 10px; width: 100%; }
+
+.auth-message { color: #b91c1c; font-size: 0.85rem; margin: 0 0 12px; min-height: 1.2em; }
+.dialog-actions { display: flex; gap: 8px; }
+.dialog-actions button { flex: 1; }
+button.secondary { background: #e5e7eb; color: #1f2937; }
+button.secondary:hover { background: #d1d5db; }
+.link-button { background: none; color: #0f766e; display: block; margin: 14px auto 0; padding: 4px; text-decoration: underline; }
+.link-button:hover { background: none; color: #115e59; }
+
+@media (max-width: 560px) {
+    .header-inner { align-items: flex-start; flex-direction: column; }
+    .site-header button { width: auto; }
+}

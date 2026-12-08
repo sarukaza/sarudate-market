@@ -8,8 +8,17 @@
 </head>
 <body>
 <header class="site-header">
-    <a class="logo" href="/">Sarudate Market</a>
-    <p>あなたの「いらない」を、誰かの「ほしい」へ</p>
+    <div class="header-inner">
+        <div>
+            <a class="logo" href="/">Sarudate Market</a>
+            <p>あなたの「いらない」を、誰かの「ほしい」へ</p>
+        </div>
+        <div class="auth-area">
+            <span id="user-label" class="user-label" hidden></span>
+            <button id="open-login" type="button">ログイン / 登録</button>
+            <button id="logout-button" type="button" hidden>ログアウト</button>
+        </div>
+    </div>
 </header>
 
 <main class="container">
@@ -26,6 +35,33 @@
         <p class="message">商品を読み込んでいます...</p>
     </section>
 </main>
+
+<dialog id="auth-dialog">
+    <form id="auth-form">
+        <h2 id="auth-title">ログイン</h2>
+
+        <label id="username-field" class="field" hidden>
+            ユーザー名
+            <input id="username" type="text" autocomplete="username">
+        </label>
+        <label class="field">
+            メールアドレス
+            <input id="email" type="email" required autocomplete="email">
+        </label>
+        <label class="field">
+            パスワード
+            <input id="password" type="password" required autocomplete="current-password">
+        </label>
+
+        <p id="auth-message" class="auth-message" role="alert"></p>
+
+        <div class="dialog-actions">
+            <button id="auth-submit" type="submit">ログインする</button>
+            <button id="auth-close" type="button" class="secondary">閉じる</button>
+        </div>
+        <button id="auth-switch" type="button" class="link-button">新規登録はこちら</button>
+    </form>
+</dialog>
 
 <template id="item-template">
     <article class="item-card">

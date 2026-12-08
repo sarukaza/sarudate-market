@@ -3,11 +3,123 @@ const resultCount = document.getElementById("result-count");
 const reloadButton = document.getElementById("reload-button");
 const itemTemplate = document.getElementById("item-template");
 
+const openLoginButton = document.getElementById("open-login");
+const logoutButton = document.getElementById("logout-button");
+const userLabel = document.getElementById("user-label");
+const authDialog = document.getElementById("auth-dialog");
+const authForm = document.getElementById("auth-form");
+const authTitle = document.getElementById("auth-title");
+const authMessage = document.getElementById("auth-message");
+const usernameField = document.getElementById("username-field");
+const usernameInput = document.getElementById("username");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const authSubmit = document.getElementById("auth-submit");
+const authSwitch = document.getElementById("auth-switch");
+const authClose = document.getElementById("auth-close");
+
+const TOKEN_KEY = "sarudate_token";
+const EMAIL_KEY = "sarudate_email";
+let authMode = "login";
+
 const yenFormatter = new Intl.NumberFormat("ja-JP", {
     style: "currency",
     currency: "JPY",
     maximumFractionDigits: 0
 });
+
+/* ---------- 認証 ---------- */
+
+function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+}
+
+function saveAuth(token, email) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(EMAIL_KEY, email);
+}
+
+function clearAuth() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(EMAIL_KEY);
+}
+
+function updateAuthView() {
+    const loggedIn = Boolean(getToken());
+    userLabel.hidden = !loggedIn;
+    userLabel.textContent = loggedIn ? (localStorage.getItem(EMAIL_KEY) || "") : "";
+    openLoginButton.hidden = loggedIn;
+    logoutButton.hidden = !loggedIn;
+}
+
+function setAuthMode(mode) {
+    authMode = mode;
+    const isRegister = mode === "register";
+    authTitle.textContent = isRegister ? "新規登録" : "ログイン";
+    authSubmit.textContent = isRegister ? "登録する" : "ログインする";
+    authSwitch.textContent = isRegister ? "ログインはこちら" : "新規登録はこちら";
+    usernameField.hidden = !isRegister;
+    usernameInput.required = isRegister;
+    passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
+    authMessage.textContent = "";
+}
+
+async function submitAuth(event) {
+    event.preventDefault();
+    authMessage.textContent = "";
+    authSubmit.disabled = true;
+
+    const isRegister = authMode === "register";
+    const body = {
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+    };
+    if (isRegister) {
+        body.username = usernameInput.value.trim();
+    }
+
+    try {
+        const response = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        saveAuth(data.token, body.email);
+        authForm.reset();
+        authDialog.close();
+        updateAuthView();
+        loadItems();
+    } catch (error) {
+        console.error("認証に失敗しました。", error);
+        authMessage.textContent = isRegister
+            ? "登録できませんでした。入力内容を確認してください。同じメールアドレスは使えません。"
+            : "ログインできませんでした。メールアドレスとパスワードを確認してください。";
+    } finally {
+        authSubmit.disabled = false;
+    }
+}
+
+openLoginButton.addEventListener("click", () => {
+    setAuthMode("login");
+    authDialog.showModal();
+});
+authSwitch.addEventListener("click", () => {
+    setAuthMode(authMode === "login" ? "register" : "login");
+});
+authClose.addEventListener("click", () => authDialog.close());
+authForm.addEventListener("submit", submitAuth);
+logoutButton.addEventListener("click", () => {
+    clearAuth();
+    updateAuthView();
+    loadItems();
+});
+
+/* ---------- 商品一覧 ---------- */
 
 function displayDate(dateText) {
     if (!dateText) return "";
@@ -39,6 +151,20 @@ function createItemCard(item) {
     return card;
 }
 
+// トークンがあれば付けて取得する。無効なトークンで弾かれたら、破棄して付けずにやり直す
+async function fetchItems() {
+    const token = getToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    let response = await fetch("/api/items", { headers });
+
+    if (token && (response.status === 401 || response.status === 403)) {
+        clearAuth();
+        updateAuthView();
+        response = await fetch("/api/items");
+    }
+    return response;
+}
+
 async function loadItems() {
     reloadButton.disabled = true;
     reloadButton.textContent = "更新中...";
@@ -46,7 +172,7 @@ async function loadItems() {
     showMessage("商品を読み込んでいます...");
 
     try {
-        const response = await fetch("/api/items");
+        const response = await fetchItems();
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
@@ -72,4 +198,5 @@ async function loadItems() {
 }
 
 reloadButton.addEventListener("click", loadItems);
+updateAuthView();
 loadItems();

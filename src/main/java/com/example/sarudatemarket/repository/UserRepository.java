@@ -15,4 +15,8 @@ public class UserRepository {
     public User findByEmail(String email) {
         return userMapper.findByEmail(email);
     }
+
+    public void insertUser(User user) {
+        userMapper.insertUser(user);
+    }
 }

@@ -45,3 +45,20 @@ CREATE TABLE purchases
             REFERENCES app_users (id)
             ON DELETE CASCADE
 );
+
+INSERT INTO items (seller_id, title, description, price, status)
+VALUES ((SELECT id FROM app_users ORDER BY id LIMIT 1), 'ワイヤレスイヤホン', '半年ほど使用しました。動作確認済みです。', 3000, 'LISTING' ),
+(
+    (SELECT id FROM app_users ORDER BY id LIMIT 1),
+    'Java入門書',
+    '授業で使用しました。書き込みはありません。',
+    1500,
+    'LISTING'
+),
+(
+    (SELECT id FROM app_users ORDER BY id LIMIT 1),
+    'マグカップ',
+    '未使用品です。',
+    800,
+    'LISTING'
+);
