@@ -88,3 +88,26 @@ button.secondary:hover { background: #d1d5db; }
     .header-inner { align-items: flex-start; flex-direction: column; }
     .site-header button { width: auto; }
 }
+
+.page-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.field textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    display: block;
+    font: inherit;
+    margin-top: 4px;
+    padding: 9px 10px;
+    resize: vertical;
+    width: 100%;
+}
+
+@media (max-width: 560px) {
+    .page-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+}

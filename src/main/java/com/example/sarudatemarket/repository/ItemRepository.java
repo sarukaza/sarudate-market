@@ -17,4 +17,9 @@ public class ItemRepository {
     public List<Item> findAll() {
         return itemMapper.findAll();
     }
+
+    public Item insert(Item item) {
+        itemMapper.insert(item);
+        return item;
+    }
 }

@@ -18,6 +18,15 @@ const authSubmit = document.getElementById("auth-submit");
 const authSwitch = document.getElementById("auth-switch");
 const authClose = document.getElementById("auth-close");
 
+const openItemButton = document.getElementById("open-item-form");
+const itemDialog = document.getElementById("item-dialog");
+const itemForm = document.getElementById("item-form");
+const itemTitleInput = document.getElementById("item-title");
+const itemDescriptionInput = document.getElementById("item-description");
+const itemPriceInput = document.getElementById("item-price");
+const itemMessage = document.getElementById("item-message");
+const itemClose = document.getElementById("item-close");
+
 const TOKEN_KEY = "sarudate_token";
 const EMAIL_KEY = "sarudate_email";
 let authMode = "login";
@@ -27,8 +36,6 @@ const yenFormatter = new Intl.NumberFormat("ja-JP", {
     currency: "JPY",
     maximumFractionDigits: 0
 });
-
-/* ---------- 認証 ---------- */
 
 function getToken() {
     return localStorage.getItem(TOKEN_KEY);
@@ -93,7 +100,7 @@ async function submitAuth(event) {
         authForm.reset();
         authDialog.close();
         updateAuthView();
-        loadItems();
+        await loadItems();
     } catch (error) {
         console.error("認証に失敗しました。", error);
         authMessage.textContent = isRegister
@@ -118,8 +125,6 @@ logoutButton.addEventListener("click", () => {
     updateAuthView();
     loadItems();
 });
-
-/* ---------- 商品一覧 ---------- */
 
 function displayDate(dateText) {
     if (!dateText) return "";
@@ -151,7 +156,6 @@ function createItemCard(item) {
     return card;
 }
 
-// トークンがあれば付けて取得する。無効なトークンで弾かれたら、破棄して付けずにやり直す
 async function fetchItems() {
     const token = getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -198,5 +202,52 @@ async function loadItems() {
 }
 
 reloadButton.addEventListener("click", loadItems);
+
+openItemButton.addEventListener("click", () => {
+    if (!getToken()) {
+        setAuthMode("login");
+        authDialog.showModal();
+        return;
+    }
+    itemMessage.textContent = "";
+    itemDialog.showModal();
+});
+
+itemClose.addEventListener("click", () => itemDialog.close());
+itemForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    itemMessage.textContent = "";
+
+    const submitButton = itemForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+
+    try {
+        const response = await fetch("/api/items", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${getToken()}`
+            },
+            body: JSON.stringify({
+                title: itemTitleInput.value.trim(),
+                description: itemDescriptionInput.value.trim(),
+                price: Number(itemPriceInput.value)
+            })
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        itemForm.reset();
+        itemDialog.close();
+        await loadItems();
+    } catch (error) {
+        console.error("商品の出品に失敗しました。", error);
+        itemMessage.textContent = "商品の出品に失敗しました。入力内容とログイン状態を確認してください。";
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
 updateAuthView();
 loadItems();

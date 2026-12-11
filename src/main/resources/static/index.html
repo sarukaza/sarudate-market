@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sarudate Market</title>
     <link rel="stylesheet" href="/style.css">
@@ -27,8 +28,39 @@
             <p class="eyebrow">MARKETPLACE</p>
             <h1>商品一覧</h1>
         </div>
+        <div class="page-actions">
+            <button id="open-item-form" type="button">商品を出品する</button>
+        </div>
         <button id="reload-button" type="button">更新する</button>
     </section>
+
+    <dialog id="item-dialog">
+        <form id="item-form">
+            <h2>商品を出品</h2>
+
+            <label class="field">
+                商品名
+                <input id="item-title" type="text" maxlength="200" required>
+            </label>
+
+            <label class="field">
+                商品の説明
+                <textarea id="item-description" rows="5"></textarea>
+            </label>
+
+            <label class="field">
+                価格（円）
+                <input id="item-price" type="number" min="0" required>
+            </label>
+
+            <p id="item-message" class="auth-message" role="alert"></p>
+
+            <div class="dialog-actions">
+                <button type="submit">出品する</button>
+                <button id="item-close" type="button" class="secondary">閉じる</button>
+            </div>
+        </form>
+    </dialog>
 
     <p id="result-count" class="result-count" aria-live="polite"></p>
     <section id="item-list" class="item-grid" aria-live="polite" aria-label="商品一覧">
