@@ -22,4 +22,12 @@ public class ItemRepository {
         itemMapper.insert(item);
         return item;
     }
+
+    public Item findById(long id) {
+        return itemMapper.findById(id);
+    }
+
+    public int markSoldForPurchase(long itemId, long buyerId) {
+        return itemMapper.markSoldForPurchase(itemId, buyerId);
+    }
 }

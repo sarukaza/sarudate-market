@@ -146,13 +146,45 @@ function showMessage(message, isError = false) {
 function createItemCard(item) {
     const card = itemTemplate.content.cloneNode(true);
     const isSold = item.status === "SOLD";
+    const purchaseButton = card.querySelector(".purchase-button");
+    const purchaseMessage = card.querySelector(".purchase-message");
 
     card.querySelector(".status").textContent = isSold ? "売却済み" : "出品中";
     card.querySelector(".status").classList.toggle("sold", isSold);
     card.querySelector(".created-at").textContent = displayDate(item.createdAt);
     card.querySelector(".title").textContent = item.title;
-    card.querySelector(".description").textContent = item.description || "商品の説明はありません。";
+    card.querySelector(".description").textContent =
+        item.description || "商品の説明はありません。";
     card.querySelector(".price").textContent = yenFormatter.format(item.price);
+
+    purchaseButton.hidden = isSold || !getToken();
+    purchaseButton.addEventListener("click", async () => {
+        if (!window.confirm(`「${item.title}」を購入しますか？`)) return;
+
+        purchaseButton.disabled = true;
+        purchaseMessage.hidden = true;
+
+        try {
+            const response = await fetch(`/api/items/${item.id}/purchase`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${getToken()}` }
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || `HTTP ${response.status}`);
+            }
+
+            await loadItems();
+        } catch (error) {
+            console.error("商品の購入に失敗しました。", error);
+            purchaseMessage.textContent =
+                error.message || "商品の購入に失敗しました。";
+            purchaseMessage.hidden = false;
+            purchaseButton.disabled = false;
+        }
+    });
+
     return card;
 }
 
@@ -194,7 +226,10 @@ async function loadItems() {
         items.forEach((item) => itemList.append(createItemCard(item)));
     } catch (error) {
         console.error("商品一覧の取得に失敗しました。", error);
-        showMessage("商品一覧を取得できませんでした。アプリケーションとデータベースの設定を確認してください。", true);
+        showMessage(
+            "商品一覧を取得できませんでした。アプリケーションとデータベースの設定を確認してください。",
+            true
+        );
     } finally {
         reloadButton.disabled = false;
         reloadButton.textContent = "更新する";
@@ -243,7 +278,8 @@ itemForm.addEventListener("submit", async (event) => {
         await loadItems();
     } catch (error) {
         console.error("商品の出品に失敗しました。", error);
-        itemMessage.textContent = "商品の出品に失敗しました。入力内容とログイン状態を確認してください。";
+        itemMessage.textContent =
+            "商品の出品に失敗しました。入力内容とログイン状態を確認してください。";
     } finally {
         submitButton.disabled = false;
     }

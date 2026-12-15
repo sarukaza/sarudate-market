@@ -1,10 +1,7 @@
 package com.example.sarudatemarket.mapper;
 
 import com.example.sarudatemarket.dto.Item;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -24,4 +21,23 @@ public interface ItemMapper {
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Item item);
+
+    @Select("""
+        SELECT id, seller_id, title, description, price, status, created_at, updated_at
+        FROM items
+        WHERE id = #{id}
+        """)
+    Item findById(@Param("id") long id);
+
+    @Update("""
+        UPDATE items
+        SET status = 'SOLD', updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{itemId}
+          AND status = 'LISTING'
+          AND seller_id <> #{buyerId}
+        """)
+    int markSoldForPurchase(
+            @Param("itemId") long itemId,
+            @Param("buyerId") long buyerId
+    );
 }

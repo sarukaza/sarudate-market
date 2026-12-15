@@ -1,6 +1,7 @@
 package com.example.sarudatemarket.exception.handler;
 
 import com.example.sarudatemarket.exception.LoginArgumentNotValidException;
+import com.example.sarudatemarket.exception.PurchaseException;
 import com.example.sarudatemarket.exception.UserRegistrationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,5 +60,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserRegistrationException.class)
     public ResponseEntity<String> handleUserRegistrationException(UserRegistrationException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(PurchaseException.class)
+    public ResponseEntity<Map<String, String>> handlePurchaseException(
+            PurchaseException exception
+    ) {
+        return errorResponse(
+                exception.getStatus(),
+                exception.getError(),
+                exception.getMessage()
+        );
     }
 }

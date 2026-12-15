@@ -2,6 +2,7 @@ package com.example.sarudatemarket.controller;
 
 import com.example.sarudatemarket.dto.CreateItemRequest;
 import com.example.sarudatemarket.dto.Item;
+import com.example.sarudatemarket.dto.Purchase;
 import com.example.sarudatemarket.dto.User;
 import com.example.sarudatemarket.repository.UserRepository;
 import com.example.sarudatemarket.service.ItemService;
@@ -54,5 +55,23 @@ public class ItemController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(item);
+    }
+
+    @PostMapping("/{itemId}/purchase")
+    public ResponseEntity<Purchase> purchaseItem(
+            @PathVariable long itemId,
+            Principal principal
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        User buyer = userRepository.findByEmail(principal.getName());
+        if (buyer == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Purchase purchase = itemService.purchase(itemId, buyer.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(purchase);
     }
 }
